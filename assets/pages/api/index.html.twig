@@ -27,7 +27,7 @@
     {%- set host = app.request.schemeAndHttpHost -%}
     {%- if info.description|default(null) %}<p class="lead">{{ info.description }}</p>{% endif %}
     {%- if preview -%}
-        {{ component(render_pass, '@WexampleSymfonyDesignSystemBundle/components/banner', { type: 'info', message: '@page::preview' | trans }) }}
+        {{ message_info('@page::preview' | trans) }}
     {%- endif -%}
 
     {%- if not documented %}
