@@ -3,7 +3,7 @@
   "description": "A simple syntax to expose API in Symfony",
   "type": "library",
   "license": "MIT",
-  "version": "24.0.8",
+  "version": "24.0.9",
   "keywords": [
     "symfony-ux"
   ],
@@ -23,7 +23,7 @@
     "wexample/php-date": ">=3.1.0",
     "wexample/symfony-helpers": ">=19.3.0",
     "wexample/symfony-security": ">=6.0.0",
-    "wexample/symfony-loader": ">=31.1.0",
+    "wexample/symfony-loader": ">=31.2.0",
     "wexample/symfony-forms": ">=20.0.0",
     "wexample/symfony-content": ">=4.0.12",
     "wexample/symfony-activity": ">=5.0.0",
