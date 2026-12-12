@@ -12,63 +12,63 @@ en:
 
 ar:
   search: 'نص للبحث عنه.'
-  length: 'عدد النتائج التي يجب إرجاعها كحد أقصى.'
-  page: 'أي صفحة من النتائج يجب إرجاعها.'
-  display_format: 'شكل الكيانات التي يتم إرجاعها.'
+  length: 'الحد الأقصى لعدد النتائج المعادة.'
+  page: 'صفحة النتائج التي ستعاد.'
+  display_format: 'الصيغة التي سيتم بها إعادة الكيانات.'
   filter_tag: 'فقط ما يحمل هذا الوسم.'
-  year: 'فقط ما ينتمي إلى هذا العام.'
-  id: 'معرف كيان واحد.'
-  _all: 'كل النتائج دفعة واحدة، دون صفحات.'
+  year: 'فقط ما ينتمي إلى هذه السنة.'
+  id: 'معرف الكيان.'
+  _all: 'جميع النتائج دفعة واحدة، بدون ترقيم.'
 
 bn:
-  search: 'যা খুঁজতে হবে সেই টেক্সট।'
-  length: 'সর্বাধিক কতগুলি ফলাফল ফেরত দিতে হবে।'
-  page: 'ফলাফলের কোন পৃষ্ঠা ফেরত দিতে হবে।'
-  display_format: 'যেভাবে উপাদানগুলি ফেরত দেওয়া হয়।'
-  filter_tag: 'সুধু যা এই ট্যাগ বহন করে।'
-  year: 'সুধু যা এই বছরে অন্তর্ভুক্ত।'
-  id: 'একটি উপাদানের শনাক্তকারী।'
-  _all: 'একসাথে সব ফলাফল, পৃষ্ঠা ছাড়া।'
+  search: 'অনুসন্ধান করার জন্য টেক্সট।'
+  length: 'প্রত্যাবর্তিত সর্বাধিক ফলাফলের সংখ্যা।'
+  page: 'প্রত্যাবর্তিত ফলাফলের পৃষ্ঠা।'
+  display_format: 'যেভাবে সত্তাগুলি প্রত্যাবর্তিত হয়।'
+  filter_tag: 'শুধুমাত্র যা এই ট্যাগ বহন করে।'
+  year: 'শুধুমাত্র যা এই বছরের অন্তর্ভুক্ত।'
+  id: 'একটি সত্তার পরিচয়পত্র।'
+  _all: 'একবারে সব ফলাফল, pagination ছাড়া।'
 
 de:
-  search: 'Text, nach dem gesucht werden soll.'
-  length: 'Wie viele Ergebnisse maximal zurückgegeben werden sollen.'
-  page: 'Welche Seite der Ergebnisse zurückgegeben werden soll.'
-  display_format: 'Die Form, in der die Entitäten zurückgegeben werden.'
+  search: 'Text suchen.'
+  length: 'Maximale Anzahl zurückgegebener Ergebnisse.'
+  page: 'Seite der zurückzugebenden Ergebnisse.'
+  display_format: 'Form in der die Entitäten zurückgegeben werden.'
   filter_tag: 'Nur das, was dieses Tag trägt.'
   year: 'Nur das, was zu diesem Jahr gehört.'
-  id: 'Die Kennung einer Entität.'
-  _all: 'Alle Ergebnisse auf einmal, ohne Seiten.'
+  id: 'Identifikator einer Entität.'
+  _all: 'Alle Ergebnisse auf einmal, ohne Pagination.'
 
 es:
   search: 'Texto a buscar.'
-  length: 'Cuántos resultados devolver como máximo.'
-  page: 'Qué página de resultados devolver.'
-  display_format: 'La forma en que se devuelven las entidades.'
+  length: 'Número máximo de resultados devueltos.'
+  page: 'Página de resultados a devolver.'
+  display_format: 'Forma en la que se devuelven las entidades.'
   filter_tag: 'Solo lo que lleva esta etiqueta.'
   year: 'Solo lo que pertenece a este año.'
-  id: 'El identificador de una entidad.'
-  _all: 'Todos los resultados de una vez, sin páginas.'
+  id: 'Identificador de una entidad.'
+  _all: 'Todos los resultados de una vez, sin paginación.'
 
 fa:
-  search: 'متنی که باید جستجو شود.'
-  length: 'حداکثر تعداد نتایج برای بازگشت.'
-  page: 'کدام صفحه از نتایج باید بازگردانده شود.'
-  display_format: 'شکل ارائه موجودیت‌ها.'
+  search: 'متن برای جستجو.'
+  length: 'حداکثر تعداد نتایج بازگشتی.'
+  page: 'صفحه نتایج برای بازگشت.'
+  display_format: 'شکل نمایش داده شده از موجودیت‌ها.'
   filter_tag: 'فقط مواردی که این برچسب را دارند.'
   year: 'فقط مواردی که به این سال تعلق دارند.'
   id: 'شناسه یک موجودیت.'
-  _all: 'هر نتیجه به طور همزمان، بدون صفحات.'
+  _all: 'تمام نتایج به صورت یکجا، بدون صفحه‌بندی.'
 
 fi:
-  search: 'Etsittävä teksti.'
+  search: 'Etsi tekstiä.'
   length: 'Maksimimäärä palautettavia tuloksia.'
-  page: 'Mikä tulossivu palautetaan.'
-  display_format: 'Mikä muoto entiteeteillä on.'
-  filter_tag: 'Vain tämä tagi sisältävät.'
-  year: 'Vain tämäntänä vuonna kuuluvat.'
-  id: 'Yhden entiteetin tunniste.'
-  _all: 'Kaikki tulokset kerralla, ilman sivuja.'
+  page: 'Palautettavan tulossivun numero.'
+  display_format: 'Muoto, jossa entiteetit palautetaan.'
+  filter_tag: 'Vain tämä merkki.'
+  year: 'Vain tämä vuosi.'
+  id: 'Entiteetin tunnus.'
+  _all: 'Kaikki tulokset kerralla, ilman sivutusta.'
 
 fr:
   search: Texte à rechercher.
@@ -82,150 +82,150 @@ fr:
 
 he:
   search: 'טקסט לחיפוש.'
-  length: 'כמה תוצאות להחזיר לכל היותר.'
-  page: 'איזו עמודה של תוצאות להחזיר.'
-  display_format: 'הצורה שבה יש להחזיר את הישויות.'
-  filter_tag: 'רק מה שנושא תג זה.'
-  year: 'רק מה ששייך לשנה זו.'
-  id: 'המאפיין של ישות אחת.'
-  _all: 'כל התוצאות בבת אחת, ללא עמודים.'
+  length: 'מספר מקסימלי של תוצאות שיוחזרו.'
+  page: 'דף התוצאות להחזרה.'
+  display_format: 'הצורה שבה הישויות מוחזרות.'
+  filter_tag: 'רק מה שנושא את התג הזה.'
+  year: 'רק מה ששייך לשנה הזו.'
+  id: 'מזהה של ישות.'
+  _all: 'כל התוצאות בבת אחת, ללא פגינציה.'
 
 hi:
   search: 'खोजने के लिए पाठ।'
-  length: 'अधिकतम कितने परिणाम लौटाने हैं।'
-  page: 'कौन सा परिणाम पृष्ठ लौटाना है।'
-  display_format: 'जिस रूप में संस्थाएँ लौटाई जाती हैं।'
-  filter_tag: 'केवल वही जो इस टैग को ले जाता है।'
-  year: 'केवल वही जो इस वर्ष से संबंधित है।'
-  id: 'एक संस्था की पहचानकर्ता।'
-  _all: 'एक साथ हर परिणाम, बिना पृष्ठों के।'
+  length: 'प्रदान किए जाने वाले परिणामों की अधिकतम संख्या।'
+  page: 'प्रदान की जाने वाली परिणामों की पृष्ठ।'
+  display_format: 'जिस रूप में प्रविष्टियाँ प्रदान की जाती हैं।'
+  filter_tag: 'केवल वही जो इस टैग को ले जाती हैं।'
+  year: 'केवल वही जो इस वर्ष से संबंधित हैं।'
+  id: 'एक प्रविष्टि की पहचान।'
+  _all: 'एक बार में सभी परिणाम, पृष्ठ विभाजन के बिना।'
 
 id:
   search: 'Teks yang dicari.'
-  length: 'Jumlah maksimum hasil yang akan ditampilkan.'
-  page: 'Halaman hasil yang akan ditampilkan.'
-  display_format: 'Bentuk entitas yang ditampilkan.'
+  length: 'Jumlah maksimum hasil yang dikembalikan.'
+  page: 'Halaman hasil yang akan dikembalikan.'
+  display_format: 'Bentuk di mana entitas dikembalikan.'
   filter_tag: 'Hanya yang memiliki tag ini.'
   year: 'Hanya yang termasuk tahun ini.'
-  id: 'Pengidentifikasi satu entitas.'
-  _all: 'Semua hasil sekaligus, tanpa halaman.'
+  id: 'Identifikasi suatu entitas.'
+  _all: 'Semua hasil sekaligus, tanpa pagination.'
 
 it:
   search: 'Testo da cercare.'
-  length: 'Quanti risultati restituire al massimo.'
-  page: 'Quale pagina di risultati restituire.'
-  display_format: 'La forma in cui le entità vengono restituite.'
+  length: 'Numero massimo di risultati restituiti.'
+  page: 'Pagina dei risultati da restituire.'
+  display_format: 'Forma in cui le entità vengono restituite.'
   filter_tag: 'Solo ciò che porta questo tag.'
   year: "Solo ciò che appartiene a quest'anno."
-  id: "L'identificatore di un'entità."
-  _all: 'Tutti i risultati insieme, senza pagine.'
+  id: "Identificativo di un'entità."
+  _all: 'Tutti i risultati in un colpo, senza paginazione.'
 
 ja:
   search: 検索するテキスト。
-  length: 最大で返す結果の数。
-  page: 返す結果のページ。
+  length: 返される最大結果数。
+  page: 返される結果のページ。
   display_format: エンティティが返される形式。
-  filter_tag: このタグを持つもののみ。
-  year: 今年に属するもののみ。
-  id: 1つのエンティティの識別子。
-  _all: すべての結果を一度に、ページなしで。
+  filter_tag: このタグが付いているもののみ。
+  year: この年に属するもののみ。
+  id: エンティティの識別子。
+  _all: すべての結果を一度に、ページングなしで。
 
 ko:
-  search: '찾고자 하는 텍스트입니다.'
-  length: '최대 몇 개의 결과를 반환할지입니다.'
-  page: '어떤 페이지의 결과를 반환할지입니다.'
+  search: '검색할 텍스트입니다.'
+  length: '반환되는 최대 결과 수입니다.'
+  page: '반환할 결과 페이지입니다.'
   display_format: '엔티티가 반환되는 형식입니다.'
-  filter_tag: '이 태그가 있는 것만.'
-  year: '올해에 해당하는 것만.'
-  id: '하나의 엔티티 식별자입니다.'
-  _all: '모든 결과를 한 번에, 페이지 없이.'
+  filter_tag: '이 태그가 있는 항목만.'
+  year: '이 해에 속하는 항목만.'
+  id: '엔티티의 식별자입니다.'
+  _all: '모든 결과를 한 번에, 페이지 나누기 없이.'
 
 nl:
-  search: 'Tekst om naar te zoeken.'
-  length: 'Hoeveel resultaten er maximaal moeten worden teruggegeven.'
-  page: 'Welke pagina met resultaten er moet worden teruggegeven.'
-  display_format: 'De vorm waarin de entiteiten worden teruggegeven.'
+  search: Zoektekst.
+  length: 'Maximaal aantal teruggegeven resultaten.'
+  page: 'Pagina met resultaten die moeten worden teruggegeven.'
+  display_format: 'Vorm waarin de entiteiten worden teruggegeven.'
   filter_tag: 'Alleen wat dit label heeft.'
-  year: 'Alleen wat van dit jaar is.'
-  id: 'De identificator van één entiteit.'
-  _all: "Alle resultaten tegelijk, zonder pagina's."
+  year: 'Alleen wat tot dit jaar behoort.'
+  id: 'Identificatie van een entiteit.'
+  _all: 'Alle resultaten in één keer, zonder paginering.'
 
 pl:
   search: 'Tekst do wyszukania.'
-  length: 'Ile wyników zwrócić maksymalnie.'
-  page: 'Którą stronę wyników zwrócić.'
-  display_format: 'Forma, w jakiej zwracane są encje.'
-  filter_tag: 'Tylko to, co nosi tę etykietę.'
-  year: 'Tylko to, co należy do tego roku.'
-  id: 'Identyfikator jednej encji.'
-  _all: 'Wszystkie wyniki naraz, bez stron.'
+  length: 'Maksymalna liczba zwracanych wyników.'
+  page: 'Strona wyników do zwrócenia.'
+  display_format: 'Forma, w jakiej jednostki są zwracane.'
+  filter_tag: 'Tylko te, które mają ten tag.'
+  year: 'Tylko te, które należą do tego roku.'
+  id: 'Identyfikator jednostki.'
+  _all: 'Wszystkie wyniki na raz, bez paginacji.'
 
 pt_BR:
-  search: 'Texto a ser procurado.'
-  length: 'Quantos resultados retornar no máximo.'
-  page: 'Qual página de resultados retornar.'
-  display_format: 'A forma como as entidades são retornadas.'
+  search: 'Texto a ser pesquisado.'
+  length: 'Número máximo de resultados retornados.'
+  page: 'Página de resultados a serem retornados.'
+  display_format: 'Formato em que as entidades são retornadas.'
   filter_tag: 'Apenas o que possui essa tag.'
   year: 'Apenas o que pertence a este ano.'
-  id: 'O identificador de uma entidade.'
-  _all: 'Todos os resultados de uma vez, sem páginas.'
+  id: 'Identificador de uma entidade.'
+  _all: 'Todos os resultados de uma vez, sem paginação.'
 
 ru:
   search: 'Текст для поиска.'
   length: 'Максимальное количество возвращаемых результатов.'
-  page: 'С какой страницы результатов начинать.'
+  page: 'Страница результатов для возврата.'
   display_format: 'Формат, в котором возвращаются сущности.'
-  filter_tag: 'Только то, что имеет этот тег.'
-  year: 'Только то, что относится к этому году.'
-  id: 'Идентификатор одной сущности.'
-  _all: 'Все результаты сразу, без страниц.'
+  filter_tag: 'Только те, что имеют этот тег.'
+  year: 'Только те, что относятся к этому году.'
+  id: 'Идентификатор сущности.'
+  _all: 'Все результаты сразу, без постраничной навигации.'
 
 th:
-  search: ข้อความที่ต้องการค้นหา
-  length: จำนวนผลลัพธ์สูงสุดที่จะแสดง
-  page: หน้าผลลัพธ์ที่ต้องการแสดง
-  display_format: รูปแบบที่แสดงผลข้อมูลต่างๆ
-  filter_tag: เฉพาะสิ่งที่มีแท็กนี้เท่านั้น
-  year: เฉพาะสิ่งที่เป็นของปีนี้
-  id: รหัสระบุของข้อมูลหนึ่งรายการ
-  _all: 'ผลลัพธ์ทั้งหมดในครั้งเดียว โดยไม่มีหน้าหมายเลข.'
+  search: ค้นหาข้อความ
+  length: จำนวนผลลัพธ์สูงสุดที่ส่งกลับ
+  page: หน้าผลลัพธ์ที่ต้องการส่งกลับ
+  display_format: รูปแบบที่ส่งคืนของเอนทิตี
+  filter_tag: เฉพาะรายการที่มีแท็กนี้
+  year: เฉพาะรายการที่เป็นของปีนี้
+  id: รหัสประจำเอนทิตี
+  _all: ผลลัพธ์ทั้งหมดในครั้งเดียวโดยไม่มีการแบ่งหน้า
 
 tr:
   search: 'Aranacak metin.'
-  length: 'En fazla kaç sonuç döndürülecek.'
-  page: 'Hangi sonuç sayfası döndürülecek.'
-  display_format: 'Varlıkların döndürüleceği şekil.'
+  length: 'Gönderilecek maksimum sonuç sayısı.'
+  page: 'Gönderilecek sonuç sayfası.'
+  display_format: 'Varlıkların gönderildiği biçim.'
   filter_tag: 'Sadece bu etiketi taşıyanlar.'
   year: 'Sadece bu yıla ait olanlar.'
-  id: 'Bir varlığın tanımlayıcısı.'
-  _all: 'Her sonucu bir kerede, sayfalar olmadan.'
+  id: 'Bir varlığın kimliği.'
+  _all: 'Tüm sonuçlar bir seferde, sayfalama olmadan.'
 
 ur:
-  search: 'متن جس کی تلاش کرنی ہے۔'
-  length: 'زیادہ سے زیادہ کتنے نتائج واپس کرنے ہیں۔'
-  page: 'نتائج کا کون سا صفحہ واپس کرنا ہے۔'
-  display_format: 'جس شکل میں اشیاء واپس کی جائیں گی۔'
+  search: 'تلاش کرنے کے لئے متن۔'
+  length: 'واپس آنے والے نتائج کی زیادہ سے زیادہ تعداد۔'
+  page: 'واپس کرنے کے لئے نتائج کا صفحہ۔'
+  display_format: 'وہ شکل جس میں اشیاء واپس کی جاتی ہیں۔'
   filter_tag: 'صرف وہ جو اس ٹیگ کو رکھتا ہے۔'
-  year: 'صرف وہ جو اس سال سے تعلق رکھتا ہے۔'
+  year: 'صرف وہ جو اس سال سے تعلق رکھتے ہیں۔'
   id: 'ایک شے کی شناخت۔'
-  _all: 'ایک ساتھ ہر نتیجہ، بغیر صفحات کے۔'
+  _all: 'ایک ہی بار میں تمام نتائج، بغیر پیجنگ کے۔'
 
 vi:
-  search: 'Nội dung cần tìm.'
-  length: 'Số lượng kết quả tối đa để trả về.'
-  page: 'Trang kết quả nào để trả về.'
+  search: 'Văn bản cần tìm.'
+  length: 'Số lượng kết quả tối đa được trả về.'
+  page: 'Trang kết quả sẽ được trả về.'
   display_format: 'Hình thức mà các thực thể được trả về.'
-  filter_tag: 'Chỉ những cái mang thẻ này.'
-  year: 'Chỉ những cái thuộc về năm nay.'
-  id: 'Mã định danh của một thực thể.'
-  _all: 'Tất cả kết quả một lúc, không phân trang.'
+  filter_tag: 'Chỉ những gì có thẻ này.'
+  year: 'Chỉ những gì thuộc về năm này.'
+  id: 'Định danh của một thực thể.'
+  _all: 'Tất cả kết quả một lần, không phân trang.'
 
 zh:
-  search: 要查找的文本。
-  length: 最多返回多少结果。
-  page: 返回哪个结果页面。
-  display_format: 实体返回的格式。
-  filter_tag: 仅限于带有此标签的内容。
-  year: 仅限于属于这一年的内容。
-  id: 一个实体的标识符。
-  _all: 一次性返回所有结果，无需分页。
+  search: 搜索文本。
+  length: 返回的最大结果数量。
+  page: 返回的结果页。
+  display_format: 返回实体的格式。
+  filter_tag: 仅包含此标签的内容。
+  year: 仅包含这一年的内容。
+  id: 实体的标识符。
+  _all: 一次返回所有结果，无需分页。
