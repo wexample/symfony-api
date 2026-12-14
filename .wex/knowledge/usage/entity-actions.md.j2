@@ -54,4 +54,6 @@ class SourceController extends AbstractApiController
 - **Normalization**: `normalizeApiEntity()` / `normalizeApiEntities()`, by the normalizer given; override the second to read a page's relations together.
 - A list sorted by `?sort=` redeclares the route with its `#[SortQueryOption]` and returns `$this->listApiEntities($request)` (`usage/list-endpoints`).
 
+A page reaches each action through the entity's generated repository (js-api-entity): `fetchList()`, `fetch({ identifier })`, `updateEntity({ identifier, payload })` — the update DTO's fields, sent as a `PATCH` —, `deleteEntity({ identifier })`. The reads and the update answer the entity hydrated, its relationships with it; the delete, its success.
+
 Under `/_api/` for what the pages read on the session, `/api/` for programs with their own credentials (`usage/route-prefixes`).
