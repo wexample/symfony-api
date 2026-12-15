@@ -2,11 +2,10 @@
 
 namespace Wexample\SymfonyApi\Exception;
 
+use RuntimeException;
 use Wexample\Helpers\Helper\ClassHelper;
 use Wexample\SymfonyHelpers\Entity\Interfaces\AbstractEntityInterface;
 use Wexample\SymfonyHelpers\Helper\EntityHierarchyHelper;
-
-use RuntimeException;
 
 /**
  * The data asked is being computed: no answer yet, one in `retryAfter`
