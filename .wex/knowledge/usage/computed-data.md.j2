@@ -52,6 +52,10 @@ The key is the class and its parameters, in any order: what the computation has 
 
 `AbstractApiClient` (js-api) answers "being computed" itself: a read answered `202` with a `Retry-After` is asked again once it says, until the data is there — `computingWait` seconds at most, two minutes by default. Each request is short; the caller sees one answer, the data's. A write answered `202` was accepted: nothing is waited for.
 
+## Computed elsewhere
+
+Data another service computes — a worker the request rang, writing its result in a row — is "being computed" until that row says otherwise: the provider throws `DataComputingException` itself while it is not written. Its end can be told rather than polled for: `new DataComputingException($retryAfter, watch: $url)`, `$url` an event stream its end is published on — a Mercure hub's address with its topic and subscriber token (symfony-live's `LiveSubscriberTokenService::buildSubscribeUrl()`). Answered as the `X-Computed-Watch` header of the `202`, the client listens to it while it waits and asks again as soon as anything is said there; the `Retry-After` is then only the most it waits, set long.
+
 ## Requests asked together
 
 A read of the api lets the session go before its action runs (`ApiSessionReleaseSubscriber`): the reader is known by then, and a session held to the end locks every other request of the same visitor until it is over — a dashboard's charts asked together answered one after the other, the last past its caller's patience. What writes to the session afterwards takes it again, briefly.
