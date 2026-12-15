@@ -350,6 +350,11 @@ class ApiEventSubscriber extends AbstractControllerEventSubscriber
          * @var QueryOptionConstrainedTrait::class $attribute
          */
         foreach ($optionsAttributes as $key => $attribute) {
+            // Every option allowed: none of its own to read or default.
+            if ($attribute instanceof EveryQueryOption) {
+                continue;
+            }
+
             // Not sent.
             if (ClassHelper::classUsesTrait($attribute, QueryOptionConstrainedTrait::class)
                 && ! array_key_exists($key, $queryParameters)

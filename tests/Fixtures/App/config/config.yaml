@@ -106,6 +106,9 @@ services:
   Wexample\SymfonyApi\Tests\Fixtures\App\HealthCheck\:
     resource: '../HealthCheck/'
 
+  Wexample\SymfonyApi\Tests\Fixtures\App\ComputedData\:
+    resource: '../ComputedData/'
+
   Wexample\SymfonyApi\Tests\Fixtures\App\Repository\:
     resource: '../Repository/'
 
@@ -147,6 +150,8 @@ nelmio_api_doc:
       path_patterns: ['^/api/health$']
     tokens:
       path_patterns: ['^/_api/user-tokens']
+    computed:
+      path_patterns: ['^/_api/computed-data/']
     script:
       path_patterns: ['^/api/script/']
     v1:

@@ -18,7 +18,7 @@ class ApiDocumentationTest extends WebTestCase
 {
     use MachineTokenTestTrait;
 
-    private const array AREAS = ['default', 'app', 'ops', 'script', 'tokens', 'v1', 'v2'];
+    private const array AREAS = ['default', 'app', 'ops', 'script', 'tokens', 'computed', 'v1', 'v2'];
 
     /**
      * The areas whose every operation a sample request can pass: the token

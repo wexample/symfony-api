@@ -9,6 +9,8 @@ use Symfony\Component\DependencyInjection\Reference;
 use Wexample\SymfonyActivity\WexampleSymfonyActivityBundle;
 use Wexample\SymfonyApi\EventSubscriber\ApiTokenActivitySubscriber;
 use Wexample\SymfonyApi\Interface\ApiDocumentationSectionInterface;
+use Wexample\SymfonyApi\Interface\ComputedDataInterface;
+use Wexample\SymfonyApi\Interface\ComputedDataProviderInterface;
 use Wexample\SymfonyApi\Interface\HealthCheckInterface;
 use Wexample\SymfonyApi\OpenApi\ApiRouteDescriber;
 use Wexample\SymfonyApi\Service\ApiRateLimitPlanService;
@@ -138,6 +140,12 @@ class WexampleSymfonyApiExtension extends AbstractWexampleSymfonyExtension
             ->addTag(HealthCheckInterface::TAG);
         $container->registerForAutoconfiguration(ApiDocumentationSectionInterface::class)
             ->addTag(ApiDocumentationSectionInterface::TAG);
+        // Computed data: the entities it is read from gathered once
+        // (ApiCacheEntitiesCompilerPass); served by its name when it says one.
+        $container->registerForAutoconfiguration(ComputedDataInterface::class)
+            ->addTag(ComputedDataInterface::COMPUTED_DATA_TAG);
+        $container->registerForAutoconfiguration(ComputedDataProviderInterface::class)
+            ->addTag(ComputedDataProviderInterface::PROVIDER_TAG);
 
         // The token facts in the holders' histories, where there are histories.
         if (in_array(WexampleSymfonyActivityBundle::class, $container->getParameter('kernel.bundles'), true)) {
