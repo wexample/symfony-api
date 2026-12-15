@@ -54,7 +54,7 @@ The key is the class and its parameters, in any order: what the computation has 
 
 ## Computed elsewhere
 
-Data another service computes — a worker the request rang, writing its result in a row — is "being computed" until that row says otherwise: the provider throws `DataComputingException` itself while it is not written. Its end can be told rather than polled for: `new DataComputingException($retryAfter, watch: $url)`, `$url` an event stream its end is published on — a Mercure hub's address with its topic and subscriber token (symfony-live's `LiveSubscriberTokenService::buildSubscribeUrl()`). Answered as the `X-Computed-Watch` header of the `202`, the client listens to it while it waits and asks again as soon as anything is said there; the `Retry-After` is then only the most it waits, set long.
+Data another service computes — a worker the request rang, writing its result in a row — is "being computed" until that row says otherwise: the provider throws `DataComputingException` itself while it is not written. Its end is told the way any change of a record is, by its live updates (symfony-live): `DataComputingException::ofEntity($retryAfter, $row)`, the row marked `#[LiveEntity]` and published once written. Answered as the `X-Computed-Entity` header of the `202` — `<entity-name>/<id>`, as `subscribe-info` takes them —, the client listens to that entity while it waits (the loader's `LiveUpdatesService`, `connectToEntity()`) and asks again as soon as it is told; the `Retry-After` is then only the most it waits.
 
 ## Requests asked together
 

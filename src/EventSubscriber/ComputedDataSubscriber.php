@@ -16,8 +16,9 @@ use Wexample\SymfonyApi\Service\ComputedDataService;
 /**
  * Computed data around its answer (ComputedDataService): "being computed"
  * answered 202 with a `Retry-After`, which the api's client waits for and
- * asks again (js-api) — sooner when the answer names the stream its end is
- * told on (`X-Computed-Watch`); when the data held was computed, told as
+ * asks again (js-api) — sooner when the answer names the entity it is
+ * computed into (`X-Computed-Entity`: `<entity-name>/<id>`), whose live
+ * updates tell its end; when the data held was computed, told as
  * `X-Computed-At`; what was left for after the answer computed once it is
  * sent.
  */
@@ -25,7 +26,7 @@ class ComputedDataSubscriber implements EventSubscriberInterface
 {
     final public const string HEADER_COMPUTED_AT = 'X-Computed-At';
 
-    final public const string HEADER_COMPUTED_WATCH = 'X-Computed-Watch';
+    final public const string HEADER_COMPUTED_ENTITY = 'X-Computed-Entity';
 
     public function __construct(
         private readonly ComputedDataService $computed,
@@ -62,8 +63,8 @@ class ComputedDataSubscriber implements EventSubscriberInterface
         )->toJsonResponse();
         $response->headers->set('Retry-After', (string) $exception->retryAfter);
 
-        if (null !== $exception->watch) {
-            $response->headers->set(self::HEADER_COMPUTED_WATCH, $exception->watch);
+        if (null !== $exception->entityName && null !== $exception->entityId) {
+            $response->headers->set(self::HEADER_COMPUTED_ENTITY, $exception->entityName.'/'.$exception->entityId);
         }
         $response->headers->set('Cache-Control', 'no-store');
 
