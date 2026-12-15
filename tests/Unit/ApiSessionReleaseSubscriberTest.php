@@ -15,17 +15,29 @@ class ApiSessionReleaseSubscriberTest extends TestCase
 {
     public function testAReadOfTheApiLetsTheSessionGoBeforeItsAction(): void
     {
-        $this->assertFalse($this->release('GET', new class () extends AbstractApiController { public function action(): void {} })->isStarted());
+        $this->assertFalse($this->release('GET', new class () extends AbstractApiController {
+            public function action(): void
+            {
+            }
+        })->isStarted());
     }
 
     public function testAWriteKeepsIt(): void
     {
-        $this->assertTrue($this->release('POST', new class () extends AbstractApiController { public function action(): void {} })->isStarted());
+        $this->assertTrue($this->release('POST', new class () extends AbstractApiController {
+            public function action(): void
+            {
+            }
+        })->isStarted());
     }
 
     public function testAPageKeepsIt(): void
     {
-        $this->assertTrue($this->release('GET', new class () { public function action(): void {} })->isStarted());
+        $this->assertTrue($this->release('GET', new class () {
+            public function action(): void
+            {
+            }
+        })->isStarted());
     }
 
     private function release(string $method, object $controller): Session
