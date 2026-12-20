@@ -4,6 +4,7 @@ namespace Wexample\SymfonyApi\Service;
 
 use DateInterval;
 use DateTime;
+use DateTimeInterface;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
@@ -119,12 +120,26 @@ class BatchReceiverService
      */
     public function purgeExpiredRecords(): int
     {
-        $limit = (new DateTime())->sub(new DateInterval($this->retention));
+        return $this->purgeRecordsBefore((new DateTime())->sub($this->getRetention()));
+    }
 
+    /**
+     * How long a received key is remembered (`batch.retention`).
+     */
+    public function getRetention(): DateInterval
+    {
+        return new DateInterval($this->retention);
+    }
+
+    /**
+     * @return int the keys deleted: those received before $before
+     */
+    public function purgeRecordsBefore(DateTimeInterface $before): int
+    {
         return $this->getEntityManager()->createQueryBuilder()
             ->delete($this->getRecordClass(), 'record')
             ->where('record.dateCreated < :limit')
-            ->setParameter('limit', $limit)
+            ->setParameter('limit', $before)
             ->getQuery()
             ->execute();
     }

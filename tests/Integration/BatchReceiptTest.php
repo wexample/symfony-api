@@ -9,6 +9,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Uid\Uuid;
 use Wexample\SymfonyApi\Helper\IdempotencyHelper;
+use Wexample\SymfonyApi\Service\BatchKeyRetentionPolicy;
 use Wexample\SymfonyApi\Tests\Fixtures\App\Dto\ReadingDto;
 use Wexample\SymfonyApi\Tests\Fixtures\App\Entity\Device;
 use Wexample\SymfonyApi\Tests\Fixtures\App\Entity\Reading;
@@ -217,6 +218,11 @@ class BatchReceiptTest extends WebTestCase
         $this->assertSame(1, $records[0]->context['summary']['accepted']);
         $this->assertSame(1, $records[0]->context['summary']['rejected']);
         $this->assertSame('req-batch', $records[0]->context['request_id']);
+    }
+
+    public function testWithoutSymfonyRetentionTheApplicationBuildsAndPurgesByItsOwnCommand(): void
+    {
+        $this->assertFalse(self::getContainer()->has(BatchKeyRetentionPolicy::class));
     }
 
     public function testPurgeDeletesKeysOlderThanTheRetention(): void

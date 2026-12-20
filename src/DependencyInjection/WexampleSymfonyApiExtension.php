@@ -14,8 +14,10 @@ use Wexample\SymfonyApi\Interface\ComputedDataProviderInterface;
 use Wexample\SymfonyApi\Interface\HealthCheckInterface;
 use Wexample\SymfonyApi\OpenApi\ApiRouteDescriber;
 use Wexample\SymfonyApi\Service\ApiRateLimitPlanService;
+use Wexample\SymfonyApi\Service\BatchKeyRetentionPolicy;
 use Wexample\SymfonyApi\Service\UserTokenPasswordLoginService;
 use Wexample\SymfonyHelpers\DependencyInjection\AbstractWexampleSymfonyExtension;
+use Wexample\SymfonyRetention\WexampleSymfonyRetentionBundle;
 
 class WexampleSymfonyApiExtension extends AbstractWexampleSymfonyExtension
 {
@@ -205,6 +207,11 @@ class WexampleSymfonyApiExtension extends AbstractWexampleSymfonyExtension
         $container->setParameter('api_batch_record_class', $batch['record_class']);
         $container->setParameter('api_batch_max_items', $batch['max_items']);
         $container->setParameter('api_batch_retention', $batch['retention']);
+
+        // The keys expire in symfony-retention's pass, where there is one and batches are received.
+        if (null !== $batch['record_class'] && in_array(WexampleSymfonyRetentionBundle::class, $container->getParameter('kernel.bundles'), true)) {
+            $container->autowire(BatchKeyRetentionPolicy::class)->setAutoconfigured(true);
+        }
 
         $container->setParameter('api_versions', $config['versions']);
         $container->setParameter('api_openapi_bearer_paths', $config['openapi']['bearer_paths']);

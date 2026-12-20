@@ -44,7 +44,8 @@
     "phpunit/phpunit": "^13",
     "symfony/browser-kit": "^7.4",
     "symfony/monolog-bundle": "^3.10",
-    "opis/json-schema": "^2.6"
+    "opis/json-schema": "^2.6",
+    "wexample/symfony-retention": ">=1.0.1"
   },
   "repositories": [
     {
@@ -70,6 +71,7 @@
   },
   "suggest": {
     "symfony/monolog-bundle": "Writes the machine token journal to its own channel, machine_security, and masks tokens in every log",
-    "wexample/symfony-activity": "Keeps the token facts of each holder — refusals and throttlings among them, repeats merged — as its history"
+    "wexample/symfony-activity": "Keeps the token facts of each holder — refusals and throttlings among them, repeats merged — as its history",
+    "wexample/symfony-retention": "Lets the keys of the batch items received expire in the one pass of every retention of the application"
   }
 }

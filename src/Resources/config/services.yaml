@@ -6,8 +6,10 @@ services:
     # Used to validate api urls requests arguments.
     Wexample\SymfonyApi\:
         resource: '../../{Command,HealthCheck,Log,Security,Service,Twig}'
-        # Registered by the extension, where the application enables it.
-        exclude: '../../Service/UserTokenPasswordLoginService.php'
+        # Registered by the extension, where the application enables each.
+        exclude:
+            - '../../Service/UserTokenPasswordLoginService.php'
+            - '../../Service/BatchKeyRetentionPolicy.php'
         tags: ['controller.service_arguments']
 
     Wexample\SymfonyApi\EventSubscriber\:

@@ -82,7 +82,7 @@ The unique constraint is what makes a replay safe, so the receiver refuses to ru
 
 A batch needs an authenticated sender: without one the receiver throws `AccessDeniedException`.
 
-**Retention.** `php bin/console api:batch:purge-keys`, from a cron or the scheduler, deletes the keys older than `retention`. An item replayed after its key was purged is stored again: the retention has to outlast the longest time a sender can stay offline.
+**Retention.** `php bin/console api:batch:purge-keys`, from a cron or the scheduler, deletes the keys older than `retention`. An item replayed after its key was purged is stored again: the retention has to outlast the longest time a sender can stay offline. With `symfony-retention` in the application, the keys are one of its policies, `api_batch_keys`: they expire in its daily pass without a cron of their own, and the application may say there how long they are kept.
 
 ## Journal
 
