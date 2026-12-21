@@ -131,12 +131,12 @@ class SortQueryOption extends AbstractQueryOption
                 $flag = 'sort_empty_' . $index;
                 // DQL tests a path for NULL, not a computed value — a CASE,
                 // a sum —: one is tested through COALESCE, which it allows,
-                // falling back on NULL itself (NULLIF(0, 0), DQL having no
-                // NULL literal there) — the value left as it is. Two
-                // arguments: SQLite refuses one.
+                // given the value twice — null only when it is, of its own
+                // type whatever it is (a date, a number), and two arguments,
+                // SQLite refusing one.
                 $tested = preg_match('/^[A-Za-z_][A-Za-z0-9_.]*$/', $expression)
                     ? $expression
-                    : 'COALESCE(' . $expression . ', NULLIF(0, 0))';
+                    : 'COALESCE(' . $expression . ', ' . $expression . ')';
                 $queryBuilder
                     ->addSelect('CASE WHEN ' . $tested . ' IS NULL THEN 1 ELSE 0 END AS HIDDEN ' . $flag)
                     ->addOrderBy($flag, 'ASC');
