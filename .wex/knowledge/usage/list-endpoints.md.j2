@@ -36,6 +36,7 @@ The response is the one `js-api-entity`'s `fetchListPaginated()` reads: `data.it
 
 - **Only the declared names are accepted.** Anything else — an undeclared name, a property path, SQL, a doubled `-`, an array — is refused with a `400` whose message lists the allowed names. What the caller sends never reaches the query: each name is replaced by its declared expression.
 - A name alone stands for the property of the same name on the query's root alias; `'name' => 'alias.property'` reaches a joined entity, whose join the query builder must already have.
+- A value computed from the row's columns — what a position made, from its prices and its size — is declared the same way, its DQL expression the value, a constant an attribute can hold: `'gain' => PositionBook::DQL_GAIN`. The database orders by it as by a column, the page cut after; the expression lives beside the code computing the same value in PHP, so the two are read together. A value read elsewhere than in the rows — a broker, a cache — is not sortable by the api.
 - `default` applies when `sort` is absent; it is checked against `allowed` when the attribute is read.
 - `applyQueryOptionSort()` **replaces** any order the query builder had, then appends the tie-breaker — `id` of the root alias by default, `tieBreaker: null` to drop it — unless the order already ends on it. Without it, rows of equal value may come back in a different order from one page to the next on PostgreSQL, and a row can appear on two pages or none.
 - A name asked twice counts once, at its first place.

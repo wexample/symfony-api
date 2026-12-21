@@ -38,7 +38,9 @@ class SortQueryOption extends AbstractQueryOption
     /**
      * @param array<int|string, string> $allowed Sortable names, or name =>
      *     DQL expression (`'establishment' => 'establishment.name'`) for what
-     *     is not a property of the root entity.
+     *     is not a property of the root entity — or not a property at all: a
+     *     value computed from the row's columns (a CASE, a product), ordered
+     *     by the database like any other.
      * @param string|null $default The order when none is asked, same syntax.
      * @param string|null $tieBreaker A unique property of the root entity,
      *     added last so that rows of equal values keep one order across pages.
@@ -127,8 +129,16 @@ class SortQueryOption extends AbstractQueryOption
 
             if ($this->emptyLast) {
                 $flag = 'sort_empty_' . $index;
+                // DQL tests a path for NULL, not a computed value — a CASE,
+                // a sum —: one is tested through COALESCE, which it allows,
+                // falling back on NULL itself (NULLIF(0, 0), DQL having no
+                // NULL literal there) — the value left as it is. Two
+                // arguments: SQLite refuses one.
+                $tested = preg_match('/^[A-Za-z_][A-Za-z0-9_.]*$/', $expression)
+                    ? $expression
+                    : 'COALESCE(' . $expression . ', NULLIF(0, 0))';
                 $queryBuilder
-                    ->addSelect('CASE WHEN ' . $expression . ' IS NULL THEN 1 ELSE 0 END AS HIDDEN ' . $flag)
+                    ->addSelect('CASE WHEN ' . $tested . ' IS NULL THEN 1 ELSE 0 END AS HIDDEN ' . $flag)
                     ->addOrderBy($flag, 'ASC');
             }
 

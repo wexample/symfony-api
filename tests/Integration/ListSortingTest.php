@@ -101,6 +101,30 @@ class ListSortingTest extends WebTestCase
         $this->assertStringNotContainsString('sort_empty', (new SortQueryOption(allowed: ['code']))->apply($queryBuilder(), 'code')->getDQL());
     }
 
+    /**
+     * A value computed from the row's columns orders as a column does, the
+     * rows with none of it last: DQL tests it for NULL through COALESCE.
+     */
+    public function testAComputedValueSortsWithItsEmptyRowsLast(): void
+    {
+        $option = new SortQueryOption(
+            allowed: ['double' => "CASE WHEN reading.code = 'c' THEN NULLIF(0, 0) ELSE reading.value * 2 END"],
+            emptyLast: true,
+        );
+        $codes = fn (string $sort): array => array_map(
+            static fn (Reading $reading): ?string => $reading->code,
+            $option->apply(
+                $this->entityManager->createQueryBuilder()
+                    ->select('reading')->from(Reading::class, 'reading')
+                    ->where('reading.value < 99'),
+                $sort
+            )->getQuery()->getResult()
+        );
+
+        $this->assertSame(['b', 'a', 'd', 'e', 'c'], $codes('-double'));
+        $this->assertSame(['a', 'd', 'e', 'b', 'c'], $codes('double'));
+    }
+
     public function testNameOutsideTheWhitelistIsRefused(): void
     {
         foreach (['id', 'value;DROP TABLE reading', 'reading.value', '--value', 'value,', 'code,secret'] as $sort) {
