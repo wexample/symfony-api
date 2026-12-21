@@ -4,8 +4,8 @@ namespace Wexample\SymfonyApi\Service;
 
 use DateInterval;
 use DateTime;
-use DateTimeInterface;
 use DateTimeImmutable;
+use DateTimeInterface;
 use DateTimeZone;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
