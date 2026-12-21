@@ -53,6 +53,36 @@ class ExportEntitiesCommandTest extends KernelTestCase
         $this->assertSame(['id'], array_column($device['properties'], 'name'));
     }
 
+    public function testWithOrmTheMappingIsSaidForAnotherLanguageToWriteTheSameTable(): void
+    {
+        file_put_contents($this->dir . '/source/reading.yml', "items:\n  - name: Reading\n    type: class\n    properties:\n      - name: value\n        type: float\n");
+
+        $tester = new CommandTester((new Application(self::$kernel))->find('api:export:entities'));
+        $tester->execute(['--source' => $this->dir . '/source', '--output' => $this->dir . '/output', '--with-orm' => true]);
+        $tester->assertCommandIsSuccessful();
+
+        $reading = $this->exported('reading');
+        $this->assertSame('reading', $reading['orm']['table']);
+        $this->assertSame(['id'], $reading['orm']['identifier']);
+
+        $properties = array_column($reading['properties'], null, 'name');
+        // Said in the pseudocode, completed by the mapping.
+        $this->assertSame('float', $properties['value']['type']);
+        $this->assertSame(['kind' => 'field', 'column' => 'value', 'type' => 'float', 'nullable' => false, 'unique' => false, 'id' => false, 'generated' => false], $properties['value']['orm']);
+        // Left out of the pseudocode, added from the mapping: the id of the parent class, a unique code, the relation.
+        $this->assertTrue($properties['id']['orm']['id']);
+        $this->assertSame(['nullable' => true, 'unique' => true, 'length' => 32], array_intersect_key($properties['code']['orm'], ['nullable' => 0, 'unique' => 0, 'length' => 0]));
+        $device = $properties['device']['orm'];
+        $this->assertSame(['association', 'many_to_one', 'device', true], [$device['kind'], $device['association_type'], $device['target'], $device['is_owning_side']]);
+        $this->assertSame([['name' => 'device_id', 'referenced_column_name' => 'id', 'nullable' => false, 'unique' => false, 'on_delete' => null]], $device['join_columns']);
+        $this->assertSame($device, $reading['orm']['associations']['device']);
+
+        // Without it, the front's json is as it was.
+        $tester->execute(['--source' => $this->dir . '/source', '--output' => $this->dir . '/output']);
+        $this->assertArrayNotHasKey('orm', $this->exported('reading'));
+        $this->assertArrayNotHasKey('orm', $this->exported('reading')['properties'][0]);
+    }
+
     /**
      * @return array<string, mixed>
      */

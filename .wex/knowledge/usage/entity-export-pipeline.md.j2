@@ -20,7 +20,9 @@ Produit : `pseudocode/entity/<entity>.yml`
 php bin/console api:export:entities
 ```
 
-Options : `--source` (défaut: `pseudocode/entity`), `--output` (défaut: `front/data/entity`), `--visibility` (défaut: `public`).
+Options : `--source` (défaut: `pseudocode/entity`), `--output` (défaut: `front/data/entity`), `--visibility` (défaut: `public`), `--with-orm` (désactivé par défaut).
+
+Avec `--with-orm`, chaque entité mappée reçoit ce que son mapping Doctrine dit — un bloc `orm` (table, identifiant, index, colonnes, relations) et un `orm` sur chaque propriété, celles que le pseudocode omet (l'`id` d'une classe parente) ajoutées. C'est ce que `wexample-orm` lit pour générer en Python des entités qui écrivent la même table : les entités restent celles de PHP, les autres langages les exportent. Le front n'en a pas l'usage, d'où l'option.
 
 Produit : `front/data/entity/<entity>.json`
 

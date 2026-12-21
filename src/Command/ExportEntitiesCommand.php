@@ -2,6 +2,7 @@
 
 namespace Wexample\SymfonyApi\Command;
 
+use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -11,17 +12,25 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Yaml\Yaml;
 use Wexample\Helpers\Helper\ClassHelper;
+use Wexample\SymfonyApi\Helper\EntityOrmMappingHelper;
 use Wexample\SymfonyHelpers\Helper\EntityHierarchyHelper;
 
 /**
  * The pseudocode of the entities, as the front reads it: one json per entity,
  * and, for an entity of a hierarchy, what the mapping alone knows — the
  * discriminator the api serves with every row, as a property of the entity.
+ *
+ * With `--with-orm`, what another language needs to write the same table:
+ * the table, its columns and its relations (EntityOrmMappingHelper) — what
+ * wexample-orm generates its Python entities from. Off by default: the front
+ * has no use for it.
  */
 #[AsCommand(name: 'api:export:entities')]
 class ExportEntitiesCommand extends Command
 {
     public const VISIBILITY_DEFAULT = 'public';
+
+    public const string OPTION_WITH_ORM = 'with-orm';
 
     public function __construct(
         private readonly KernelInterface $kernel,
@@ -35,7 +44,8 @@ class ExportEntitiesCommand extends Command
         $this
             ->addOption('source', null, InputOption::VALUE_REQUIRED, 'YAML source directory', 'pseudocode/entity')
             ->addOption('output', null, InputOption::VALUE_REQUIRED, 'JSON output directory', 'front/data/entity')
-            ->addOption('visibility', null, InputOption::VALUE_REQUIRED, 'Visibility label to export', self::VISIBILITY_DEFAULT);
+            ->addOption('visibility', null, InputOption::VALUE_REQUIRED, 'Visibility label to export', self::VISIBILITY_DEFAULT)
+            ->addOption(self::OPTION_WITH_ORM, null, InputOption::VALUE_NONE, 'Add the table, columns and relations of each mapped entity, for another language to write it');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -87,7 +97,12 @@ class ExportEntitiesCommand extends Command
             if (null !== $package) {
                 $data = ['name' => $data['name'], 'package' => $package] + $data;
             }
-            $data = $this->describeHierarchy($data);
+            $metadata = $this->findMetadata($data['name']);
+            $data = $this->describeHierarchy($data, $metadata?->getName());
+
+            if (null !== $metadata && $input->getOption(self::OPTION_WITH_ORM)) {
+                $data = EntityOrmMappingHelper::describe($data, $metadata);
+            }
 
             file_put_contents($jsonFile, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n");
             $exported++;
@@ -114,10 +129,10 @@ class ExportEntitiesCommand extends Command
      *
      * @return array<string, mixed>
      */
-    private function describeHierarchy(array $data): array
-    {
-        $class = $this->findMappedClass($data['name']);
-
+    private function describeHierarchy(
+        array $data,
+        ?string $class
+    ): array {
         if (! $class || ! EntityHierarchyHelper::isInHierarchy($class)) {
             return $data;
         }
@@ -138,15 +153,15 @@ class ExportEntitiesCommand extends Command
     }
 
     /**
-     * The mapped entity the pseudocode file is named after, if any: an entity
-     * with no table is in the pseudocode and not in the mapping.
+     * The mapping of the entity the pseudocode file is named after, if any: an
+     * entity with no table is in the pseudocode and not in the mapping.
      */
-    private function findMappedClass(string $name): ?string
+    private function findMetadata(string $name): ?ClassMetadata
     {
         foreach ($this->doctrine->getManagers() as $manager) {
             foreach ($manager->getMetadataFactory()->getAllMetadata() as $metadata) {
-                if (ClassHelper::getTableizedName($metadata->getName()) === $name) {
-                    return $metadata->getName();
+                if ($metadata instanceof ClassMetadata && ClassHelper::getTableizedName($metadata->getName()) === $name) {
+                    return $metadata;
                 }
             }
         }
