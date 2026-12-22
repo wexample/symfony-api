@@ -1,6 +1,6 @@
 # symfony_api
 
-Version: 27.0.0
+Version: 27.0.1
 
 A simple syntax to expose API in Symfony
 
