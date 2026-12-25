@@ -68,10 +68,5 @@
     "install": {
       "bundle_env": "all"
     }
-  },
-  "suggest": {
-    "symfony/monolog-bundle": "Writes the machine token journal to its own channel, machine_security, and masks tokens in every log",
-    "wexample/symfony-activity": "Keeps the token facts of each holder — refusals and throttlings among them, repeats merged — as its history",
-    "wexample/symfony-retention": "Lets the keys of the batch items received expire in the one pass of every retention of the application"
   }
 }
