@@ -8,6 +8,7 @@ use RuntimeException;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Cache\Adapter\TagAwareAdapter;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Wexample\SymfonyApi\Api\Attribute\Computed;
 use Wexample\SymfonyApi\Exception\DataComputingException;
 use Wexample\SymfonyApi\Service\ApiCacheService;
@@ -71,6 +72,28 @@ class ComputedDataServiceTest extends TestCase
             $this->assertSame(1, $this->computed);
             $this->assertSame(1, $this->service->get('k', $policy, $this->compute(...), new Request()));
         }
+    }
+
+    public function testDataDeferredFromASubRequestIsComputedOnceTheMainOneIsAnswered(): void
+    {
+        $stack = new RequestStack();
+        $service = new ComputedDataService(new ApiCacheService(new TagAwareAdapter(new ArrayAdapter())), new NullLogger(), $stack);
+        $policy = new Computed(maxAge: 60, defer: true);
+        // A tool's call is a sub-request of the one the kernel ends.
+        $stack->push($main = new Request());
+        $stack->push($sub = new Request());
+
+        try {
+            $service->get('k', $policy, $this->compute(...), $sub);
+            $this->fail('Being computed.');
+        } catch (DataComputingException) {
+        }
+
+        $stack->pop();
+        $service->runPending($main);
+
+        $this->assertSame(1, $this->computed);
+        $this->assertSame(1, $service->get('k', $policy, $this->compute(...), new Request()));
     }
 
     public function testADeferredComputationThatFailedIsComputedByTheNextCallerWhoSeesItFail(): void

@@ -5,6 +5,7 @@ namespace Wexample\SymfonyApi\Service;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Throwable;
 use Wexample\SymfonyApi\Api\Attribute\Computed;
 use Wexample\SymfonyApi\Exception\DataComputingException;
@@ -50,6 +51,7 @@ class ComputedDataService
     public function __construct(
         private readonly ApiCacheService $cache,
         private readonly LoggerInterface $logger,
+        private readonly ?RequestStack $requestStack = null,
     ) {
     }
 
@@ -156,9 +158,12 @@ class ComputedDataService
     private function defer(string $key, Computed $policy, callable $compute, Request $request): void
     {
         $this->markComputing($key);
-        $pending = $request->attributes->get(self::REQUEST_ATTRIBUTE_PENDING, []);
+        // Left on the main request, the one whose end runs them: asked from
+        // a sub-request — a tool's call —, they wait there for it.
+        $holder = $this->requestStack?->getMainRequest() ?? $request;
+        $pending = $holder->attributes->get(self::REQUEST_ATTRIBUTE_PENDING, []);
         $pending[$key] = [$policy, $compute];
-        $request->attributes->set(self::REQUEST_ATTRIBUTE_PENDING, $pending);
+        $holder->attributes->set(self::REQUEST_ATTRIBUTE_PENDING, $pending);
     }
 
     private function computeAndKeep(string $key, Computed $policy, callable $compute, Request $request): mixed
