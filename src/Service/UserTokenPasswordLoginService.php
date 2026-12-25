@@ -58,9 +58,12 @@ class UserTokenPasswordLoginService
         ?string $clientIp
     ): array {
         $limiter = $this->loginLimiter->create(mb_strtolower(trim($identifier)) . '|' . $clientIp);
-        $limit = $limiter->consume(0);
+        // Counted before the password is verified, and given back by a
+        // success: counted after a failure only, attempts sent together would
+        // all be let in on a count none of them has written yet.
+        $limit = $limiter->consume();
 
-        if (0 === $limit->getRemainingTokens()) {
+        if (! $limit->isAccepted()) {
             $this->journal->record(UserTokenSecurityEventType::THROTTLED, cause: 'password_login');
 
             throw new UserTokenLoginException(UserTokenLoginException::REASON_THROTTLED, $limit->getRetryAfter());
@@ -69,7 +72,6 @@ class UserTokenPasswordLoginService
         $user = $this->authenticate($identifier, $password);
 
         if (null === $user) {
-            $limiter->consume();
             $this->journal->record(UserTokenSecurityEventType::REFUSED, cause: 'password_login');
 
             throw new UserTokenLoginException(UserTokenLoginException::REASON_INVALID);

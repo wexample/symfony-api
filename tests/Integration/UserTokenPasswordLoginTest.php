@@ -2,9 +2,16 @@
 
 namespace Wexample\SymfonyApi\Tests\Integration;
 
+use Closure;
 use DateTimeImmutable;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Security\Core\User\UserProviderInterface;
+use Wexample\SymfonyApi\DependencyInjection\WexampleSymfonyApiExtension;
 use Wexample\SymfonyApi\Exception\UserTokenLoginException;
+use Wexample\SymfonyApi\Service\MachineSecurityJournalService;
 use Wexample\SymfonyApi\Service\UserTokenPasswordLoginService;
 use Wexample\SymfonyApi\Tests\Traits\MachineTokenTestTrait;
 use Wexample\SymfonyApi\Tests\Traits\UserTokenTestTrait;
@@ -79,6 +86,78 @@ class UserTokenPasswordLoginTest extends WebTestCase
         $this->assertLoginRefused('ada@example.com', 'wrong', '10.0.0.1', UserTokenLoginException::REASON_INVALID);
         [$secret] = $this->getLogin()->login('ada@example.com', 'secret', '10.0.0.1');
         $this->assertNotEmpty($secret);
+    }
+
+    public function testAttemptsSentTogetherAreCountedBeforeTheirPasswordIsVerified(): void
+    {
+        // Five wrong passwords for one identifier and address, each sent while
+        // the one before it is still being verified: none has failed yet.
+        $reasons = [];
+        $left = 5;
+        $login = null;
+        $attempt = function () use (&$login, &$reasons): void {
+            try {
+                $login->login('ada@example.com', 'wrong', '10.0.0.1');
+            } catch (UserTokenLoginException $exception) {
+                $reasons[] = $exception->reason;
+            }
+        };
+        $login = $this->getLoginInterleaved(function () use (&$left, $attempt): void {
+            if (--$left > 0) {
+                $attempt();
+            }
+        });
+        $attempt();
+
+        // Three are allowed: three passwords were looked at, the next attempt was not let in.
+        $this->assertCount(3, array_keys($reasons, UserTokenLoginException::REASON_INVALID, true));
+        $this->assertContains(UserTokenLoginException::REASON_THROTTLED, $reasons);
+    }
+
+    /**
+     * The login as the container builds it, `$meanwhile` called as an attempt
+     * looks its account up: where another one, sent at the same time, runs.
+     */
+    private function getLoginInterleaved(Closure $meanwhile): UserTokenPasswordLoginService
+    {
+        $container = self::getContainer();
+
+        $provider = new class ($container->get('security.user.provider.concrete.persons'), $meanwhile) implements UserProviderInterface {
+            public function __construct(
+                private readonly UserProviderInterface $provider,
+                private readonly Closure $meanwhile,
+            ) {
+            }
+
+            public function loadUserByIdentifier(string $identifier): UserInterface
+            {
+                ($this->meanwhile)();
+
+                return $this->provider->loadUserByIdentifier($identifier);
+            }
+
+            public function refreshUser(UserInterface $user): UserInterface
+            {
+                return $this->provider->refreshUser($user);
+            }
+
+            public function supportsClass(string $class): bool
+            {
+                return $this->provider->supportsClass($class);
+            }
+        };
+
+        return new UserTokenPasswordLoginService(
+            $this->getUserTokenService(),
+            $provider,
+            $container->get(UserPasswordHasherInterface::class),
+            $container->get(PasswordHasherFactoryInterface::class),
+            $container->get('limiter.' . WexampleSymfonyApiExtension::LIMITER_USER_PASSWORD_LOGIN),
+            $container->get(MachineSecurityJournalService::class),
+            null,
+            null,
+            null,
+        );
     }
 
     private function assertLoginRefused(string $identifier, string $password, string $ip, string $reason): void
