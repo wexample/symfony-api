@@ -4,6 +4,8 @@ namespace Wexample\SymfonyApi\Api\Attribute\QueryOption;
 
 use Attribute;
 use Symfony\Component\Validator\Constraint;
+use Symfony\Component\Validator\Constraints\Sequentially;
+use Symfony\Component\Validator\Constraints\Type;
 use Wexample\SymfonyHelpers\Helper\VariableHelper;
 use Wexample\SymfonyHelpers\Validator\DateQueryStringConstraint;
 
@@ -22,6 +24,10 @@ class DateQueryOption extends AbstractQueryOption
 
     public function getConstraint(): Constraint
     {
-        return new DateQueryStringConstraint();
+        // The type first: `?date[]=…` is an array, which a date is not read from.
+        return new Sequentially([
+            new Type('string'),
+            new DateQueryStringConstraint(),
+        ]);
     }
 }

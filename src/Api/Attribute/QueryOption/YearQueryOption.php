@@ -7,7 +7,10 @@ use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Component\Validator\Constraint;
+use Symfony\Component\Validator\Constraints\Range;
+use Symfony\Component\Validator\Constraints\Sequentially;
 use Wexample\PhpDate\Helper\DateHelper;
+use Wexample\SymfonyHelpers\Helper\RequestHelper;
 use Wexample\SymfonyHelpers\Helper\VariableHelper;
 
 /**
@@ -32,7 +35,20 @@ class YearQueryOption extends AbstractQueryOption
 
     public function getConstraint(): Constraint
     {
-        return $this->buildConstraintType(Types::INTEGER);
+        // The years a date is written with, and a database stores: any other
+        // number is no year to cut a list to.
+        return new Sequentially([
+            $this->buildConstraintType(Types::INTEGER),
+            new Range(min: 1, max: 9999),
+        ]);
+    }
+
+    /**
+     * Read as the number the first constraint asks for.
+     */
+    public function parseValue(mixed $value): mixed
+    {
+        return RequestHelper::parseRequestValue($value, Types::INTEGER);
     }
 
     /**
@@ -45,7 +61,7 @@ class YearQueryOption extends AbstractQueryOption
 
         return $queryBuilder
             ->andWhere($field . ' >= :' . $parameter . '_start AND ' . $field . ' < :' . $parameter . '_end')
-            ->setParameter($parameter . '_start', new DateTimeImmutable($year . '-01-01 00:00:00'))
-            ->setParameter($parameter . '_end', new DateTimeImmutable(($year + 1) . '-01-01 00:00:00'));
+            ->setParameter($parameter . '_start', (new DateTimeImmutable('midnight'))->setDate($year, 1, 1))
+            ->setParameter($parameter . '_end', (new DateTimeImmutable('midnight'))->setDate($year + 1, 1, 1));
     }
 }

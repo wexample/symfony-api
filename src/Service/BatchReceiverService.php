@@ -224,6 +224,21 @@ class BatchReceiverService
             $this->reportReplay($report, $index, $key, $scope, $payloadHash, $metadata);
 
             return $user;
+        } catch (Throwable $exception) {
+            // A key the database refuses for another reason fails its item
+            // as a processor would: rolled back, the others still received.
+            if ($connection->isTransactionActive()) {
+                $connection->rollBack();
+            }
+
+            $this->logger->error('Batch item failed: its key could not be recorded, reported as "error".', [
+                'item_class' => $itemDtoClass,
+                'key' => $key,
+                'exception' => $exception,
+            ]);
+            $report->add($index, $key, BatchItemOutcome::ERROR);
+
+            return $user;
         }
 
         try {

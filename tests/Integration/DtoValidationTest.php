@@ -7,6 +7,7 @@ namespace Wexample\SymfonyApi\Tests\Integration;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Wexample\SymfonyApi\Exception\ExtraPropertyException;
 use Wexample\SymfonyApi\Exception\FieldValidationException;
+use Wexample\SymfonyApi\Exception\InputValidationException;
 use Wexample\SymfonyApi\Exception\MissingRequiredPropertyException;
 use Wexample\SymfonyApi\Service\DtoValidationService;
 use Wexample\SymfonyApi\Tests\Fixtures\App\Dto\Validation\AuthorDto;
@@ -60,6 +61,15 @@ class DtoValidationTest extends KernelTestCase
 
         $this->assertInstanceOf(MissingRequiredPropertyException::class, $exception);
         $this->assertSame('name', $exception->getPropertyName());
+    }
+
+    public function testAScalarWhereANestedDtoIsExpectedIsRefusedAsInvalidInput(): void
+    {
+        $exception = $this->catch(fn () => $this->service->createDto(['title' => 'Dune', 'author' => 'Herbert'], BookDto::class));
+
+        $this->assertInstanceOf(InputValidationException::class, $exception);
+        $this->assertCount(1, $exception->getViolations());
+        $this->assertSame('author', $exception->getViolations()->get(0)->getPropertyPath());
     }
 
     public function testTheConstraintsOfTheBuiltDtoApply(): void

@@ -206,8 +206,10 @@ class ApiEventSubscriber extends AbstractControllerEventSubscriber
 
         $exception = $event->getThrowable();
         $code = Response::HTTP_INTERNAL_SERVER_ERROR;
+        $headers = [];
         if ($exception instanceof HttpExceptionInterface) {
             $code = $exception->getStatusCode();
+            $headers = $exception->getHeaders();
 
             // An exception carrying #[WithHttpStatus] reaches here wrapped by
             // the kernel: the details are the original's.
@@ -267,14 +269,18 @@ class ApiEventSubscriber extends AbstractControllerEventSubscriber
             ];
         }
 
-        $event->setResponse(
-            AbstractApiController::apiResponseError(
-                message: $message,
-                data: $data,
-                prettyPrint: $this->parameterBag->get('api_pretty_print'),
-                code: $code
-            )->toJsonResponse(),
-        );
+        $response = AbstractApiController::apiResponseError(
+            message: $message,
+            data: $data,
+            prettyPrint: $this->parameterBag->get('api_pretty_print'),
+            code: $code
+        )->toJsonResponse();
+        // What the exception says in headers — `Retry-After`,
+        // `WWW-Authenticate` —: the kernel copies them onto an answer it
+        // makes an error of itself, not onto one that already is.
+        $response->headers->add($headers);
+
+        $event->setResponse($response);
     }
 
     private function isAccessDenial(\Throwable $exception): bool
@@ -308,7 +314,9 @@ class ApiEventSubscriber extends AbstractControllerEventSubscriber
         }
 
         foreach ($queryParameters as $key => $value) {
-            if (! isset($optionsAttributes[$key])) {
+            // The marker of every option reads no value: a parameter bearing
+            // its name is one more it lets through.
+            if (! isset($optionsAttributes[$key]) || $optionsAttributes[$key] instanceof EveryQueryOption) {
                 if (isset($optionsAttributes[EveryQueryOption::KEY])) {
                     continue;
                 }

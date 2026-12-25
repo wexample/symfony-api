@@ -3,6 +3,9 @@
 namespace Wexample\SymfonyApi\Api\Attribute\QueryOption;
 
 use Attribute;
+use Symfony\Component\Validator\Constraint;
+use Symfony\Component\Validator\Constraints\Sequentially;
+use Symfony\Component\Validator\Constraints\Type;
 use Wexample\SymfonyHelpers\Helper\TypesHelper;
 use Wexample\SymfonyHelpers\Helper\VariableHelper;
 
@@ -21,5 +24,15 @@ class SearchQueryOption extends MultipleTypesQueryOption
             $this->default,
             $required
         );
+    }
+
+    public function getConstraint(): Constraint
+    {
+        // The type first: `?search[]=…` is an array, and what is searched
+        // for is the words of one string.
+        return new Sequentially([
+            new Type('string'),
+            parent::getConstraint(),
+        ]);
     }
 }

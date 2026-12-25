@@ -127,6 +127,7 @@ class DtoValidationService
      * @param string $dtoClassType The fully qualified name of the DTO class.
      *
      * @throws MissingRequiredPropertyException When a required property is missing.
+     * @throws InputValidationException When a nested DTO is given as anything but an object.
      */
     protected function validateRawDataRecursive(
         array $content,
@@ -205,7 +206,16 @@ class DtoValidationService
 
                 // Nested DTO → recurse
                 if (null !== $typeName && is_subclass_of($typeName, AbstractDto::class)) {
-                    $this->validateRawDataRecursive($value, $typeName);
+                    if (is_array($value)) {
+                        $this->validateRawDataRecursive($value, $typeName);
+                    } elseif (self::takesOnlyDtos($typeRefs)) {
+                        // A DTO is read from an object: where the property
+                        // takes nothing else, anything but one is refused on
+                        // that property.
+                        throw new InputValidationException(
+                            $this->validator->startContext()->atPath($name)->validate($value, new Type('array'))->getViolations()
+                        );
+                    }
                 } // Array of DTOs annotated with @All
                 elseif (is_array($value)) {
                     foreach ($property->getAttributes(All::class) as $attr) {
@@ -234,6 +244,21 @@ class DtoValidationService
                 }
             }
         }
+    }
+
+    /**
+     * Whether a property takes nothing but DTOs, null aside: `Dto|string`
+     * takes a scalar too.
+     *
+     * @param array<\ReflectionType|null> $typeRefs
+     */
+    private static function takesOnlyDtos(array $typeRefs): bool
+    {
+        return array_all(
+            $typeRefs,
+            static fn (?\ReflectionType $type): bool => $type instanceof \ReflectionNamedType
+                && ('null' === $type->getName() || is_subclass_of($type->getName(), AbstractDto::class))
+        );
     }
 
     /**

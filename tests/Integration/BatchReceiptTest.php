@@ -7,10 +7,14 @@ use Monolog\LogRecord;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Uid\Uuid;
 use Wexample\SymfonyApi\Helper\IdempotencyHelper;
 use Wexample\SymfonyApi\Service\BatchKeyRetentionPolicy;
+use Wexample\SymfonyApi\Service\BatchReceiverService;
 use Wexample\SymfonyApi\Tests\Fixtures\App\Dto\ReadingDto;
+use Wexample\SymfonyApi\Tests\Fixtures\App\Dto\Validation\BookDto;
 use Wexample\SymfonyApi\Tests\Fixtures\App\Entity\Device;
 use Wexample\SymfonyApi\Tests\Fixtures\App\Entity\Reading;
 use Wexample\SymfonyApi\Tests\Traits\MachineTokenTestTrait;
@@ -143,6 +147,49 @@ class BatchReceiptTest extends WebTestCase
         // A failed item left no key: sent again, it is processed again.
         $retry = $this->sendBatch([['key' => 'k4', 'data' => ['value' => 4, 'code' => 'free']]]);
         $this->assertSame('accepted', $retry['data']['items'][0]['outcome']);
+    }
+
+    public function testAScalarWhereAnItemHoldsAnObjectRejectsThatItemAlone(): void
+    {
+        // A reading holds no object: books are received instead, by the
+        // service itself, from the device the firewall would have signed in.
+        self::getContainer()->get('security.token_storage')->setToken(
+            new UsernamePasswordToken($this->device, 'machine', $this->device->getRoles())
+        );
+        $request = Request::create(self::READINGS_PATH, 'POST', content: json_encode(['items' => [
+            ['key' => 'k1', 'data' => ['title' => 'Dune']],
+            ['key' => 'k2', 'data' => ['title' => 'Emma', 'author' => 'Austen']],
+            ['key' => 'k3', 'data' => ['title' => 'Ulysses', 'author' => ['name' => 'Joyce']]],
+        ]]));
+
+        $report = self::getContainer()->get(BatchReceiverService::class)->receive(
+            $request,
+            BookDto::class,
+            static fn (BookDto $book): array => ['title' => $book->title]
+        );
+
+        $this->assertSame(['accepted', 'rejected', 'accepted'], array_column($report->getItems(), 'outcome'));
+        $this->assertSame(['author'], array_keys($report->getItems()[1]['errors']['summary']['fields']));
+    }
+
+    public function testAKeyTheDatabaseRefusesFailsItsItemAlone(): void
+    {
+        // Refused for a reason of its own, not as a key already received:
+        // as PostgreSQL refuses a character its encoding cannot hold.
+        $this->entityManager->getConnection()->executeStatement(
+            "CREATE TRIGGER refuse_key BEFORE INSERT ON idempotency_record WHEN NEW.idempotency_key = 'refused'
+            BEGIN SELECT RAISE(ABORT, 'refused by the database'); END"
+        );
+
+        $payload = $this->sendBatch([
+            ['key' => 'k1', 'data' => ['value' => 1]],
+            ['key' => 'refused', 'data' => ['value' => 2]],
+            ['key' => 'k3', 'data' => ['value' => 3]],
+        ]);
+
+        $this->assertSame(200, $this->getStatusCode());
+        $this->assertSame(['accepted', 'error', 'accepted'], array_column($payload['data']['items'], 'outcome'));
+        $this->assertSame([1.0, 3.0], $this->getStoredValues());
     }
 
     public function testProcessorRefusalIsARejectionThatConsumesNoKey(): void
